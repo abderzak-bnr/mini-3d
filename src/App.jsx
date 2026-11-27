@@ -12,8 +12,8 @@ import Toast from './components/Toast';
  * =========================================================================
  * 🌟 قائمة الطعام ثلاثية الأبعاد | 3D Luxury Restaurant Menu Dataset
  * =========================================================================
- * يمكنك استبدال روابط ملفات (.glb) بملفاتك الخاصة في مجلد: public/models/
- * واستبدال صور المعاينة (poster) في مجلد: public/images/
+ * - arScale: مقياس الحجم الحقيقي في الواقع المعزز (متر).
+ *   يضمن ظهور الأطباق بأبعاد واقعية على الطاولة عند تشغيل AR (ar-scale="fixed").
  */
 export const CATEGORIES = [
   { id: 'burger', name: 'برغر', icon: '🍔' },
@@ -32,6 +32,8 @@ export const MENU_ITEMS = [
     currency: 'دج',
     glb: '/models/burger.glb',
     poster: '/images/burger.jpg',
+    arScale: '0.14 0.14 0.14', // حجم واقعي ~14 سم للبرغر
+    realDimensions: 'قطر ~14 سم',
     description: 'شريحة لحم بقري أنجوس مشوية على اللهب مع جبن الشيدر الإنجليزي المعتق، صوص الترافل الفاخر، بصل مكرمل بلسمي وخس مقرمش في خبز بريوش طازج محمص بالزبدة.',
     calories: '790 سعرة',
     prepTime: '15 دقيقة',
@@ -52,6 +54,8 @@ export const MENU_ITEMS = [
     currency: 'دج',
     glb: '/models/pizza.glb',
     poster: '/images/pizza.jpg',
+    arScale: '0.0065 0.0065 0.0065', // تطبيع النموذج من 48 وحدة إلى حجم واقعي ~30 سم للبيتزا
+    realDimensions: 'قطر ~30 سم',
     description: 'عجينة مخمرة ببطء لمدة 48 ساعة ومخبوزة في فرن الحطب الحجري، صلصة طماطم سان مارزانو الإيطالية، جبنة موزاريلا دي بوفالا الطازجة مع ريحان عطري وزيت زيتون بكر.',
     calories: '920 سعرة',
     prepTime: '18 دقيقة',
@@ -72,6 +76,8 @@ export const MENU_ITEMS = [
     currency: 'دج',
     glb: '/models/taco.glb',
     poster: '/images/taco.jpg',
+    arScale: '0.85 0.85 0.85', // حجم واقعي ~19 سم للتاكو
+    realDimensions: 'طول ~19 سم',
     description: 'رقائق تورتيلا ذهبية مقرمشة محشوة بلحم متبل بخلطة البهارات اللاتينية الخاصة، غواكامولي الأفوكادو الطازج، صلصة بيكو دي غالو، ولمسة كريمة حامضة مع جبن مونتيري جاك ذائب.',
     calories: '610 سعرة',
     prepTime: '12 دقيقة',
@@ -92,6 +98,8 @@ export const MENU_ITEMS = [
     currency: 'دج',
     glb: '/models/drink.glb',
     poster: '/images/drink.jpg',
+    arScale: '0.85 0.85 0.85', // ارتفاع واقعي ~22 سم للقارورة
+    realDimensions: 'ارتفاع ~22 سم',
     description: 'توليفة ملكية منعشة من حبوب الرمان البري، الليمون الأخضر المنعش، أوراق النعناع الطازجة المسحوقة مع مياه فوارة ومكعبات ثلج بلورية لأقصى درجات الانتعاش.',
     calories: '110 سعرة',
     prepTime: '5 دقائق',
@@ -106,10 +114,10 @@ export const MENU_ITEMS = [
 ];
 
 export default function App() {
-  // Navigation & Category states
+  // Navigation & Category states - 'list' is the DEFAULT landing view!
   const [activeCategoryId, setActiveCategoryId] = useState('burger');
   const [dishIndexInCat, setDishIndexInCat] = useState(0);
-  const [viewMode, setViewMode] = useState('3d'); // '3d' | 'list'
+  const [viewMode, setViewMode] = useState('list'); // 'list' (Default) | '3d' (On-demand)
 
   // Filter items in current category
   const categoryItems = useMemo(() => {
@@ -129,7 +137,7 @@ export default function App() {
     }
   }, [currentDish.id]);
 
-  // Cart state (persisted in localStorage for convenience)
+  // Cart state (persisted in localStorage)
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem('royal_menu_cart');
@@ -175,7 +183,6 @@ export default function App() {
   // Dish navigation inside category
   const handleNextDish = () => {
     if (categoryItems.length <= 1) {
-      // Loop to next item across entire menu if category only has 1
       const globalIdx = MENU_ITEMS.findIndex(i => i.id === currentDish.id);
       const nextItem = MENU_ITEMS[(globalIdx + 1) % MENU_ITEMS.length];
       setActiveCategoryId(nextItem.categoryId);
@@ -187,7 +194,6 @@ export default function App() {
 
   const handlePrevDish = () => {
     if (categoryItems.length <= 1) {
-      // Loop to prev item across entire menu
       const globalIdx = MENU_ITEMS.findIndex(i => i.id === currentDish.id);
       const prevItem = MENU_ITEMS[(globalIdx - 1 + MENU_ITEMS.length) % MENU_ITEMS.length];
       setActiveCategoryId(prevItem.categoryId);
@@ -259,7 +265,7 @@ export default function App() {
     setTimeout(() => setJustAdded(false), 1200);
   };
 
-  // Switch to 3D view for specific item from List View
+  // Switch to on-demand 3D view for specific item from List View
   const handleSelectAndSwitchTo3D = (item) => {
     setActiveCategoryId(item.categoryId);
     const inCatIndex = MENU_ITEMS.filter(i => i.categoryId === item.categoryId)
@@ -310,17 +316,19 @@ export default function App() {
         onSelectCategory={handleSelectCategory}
       />
 
-      {/* Middle Scrollable Area (No body scroll, only this container scrolls) */}
+      {/* Middle Scrollable Area: On-Demand 3D vs Default Fast Menu List */}
       <main className="flex-1 overflow-y-auto overscroll-y-contain relative pb-28">
         {viewMode === '3d' ? (
-          <div className="flex flex-col">
-            {/* 3D Stage with Google <model-viewer> */}
+          /* 3D View: Mounted strictly on-demand when user clicks 3D */
+          <div className="flex flex-col animate-in fade-in duration-200">
+            {/* 3D Stage with locked AR real-world scale (ar-scale="fixed") */}
             <ModelStage
               item={currentDish}
               onNext={handleNextDish}
               onPrev={handlePrevDish}
               canNavigate={true}
               onShowToast={(msg) => setToastMessage(msg)}
+              onBackToMenu={() => setViewMode('list')}
             />
 
             {/* Details Card with Live Customization */}
@@ -332,7 +340,7 @@ export default function App() {
             />
           </div>
         ) : (
-          /* List View for Fast Browsing */
+          /* Default Fast Menu List View (Instant 4G load without preloading 3D models) */
           <ListView
             items={MENU_ITEMS}
             activeCategory={activeCategoryId}
