@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, View, Sparkles, Clock } from 'lucide-react';
+import { Plus, View, Sparkles, Clock, Flame, Loader2 } from 'lucide-react';
 
 export default function ListView({ 
   items, 
@@ -43,10 +43,16 @@ export default function ListView({
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
 
-                    {/* Badge */}
+                    {/* Badge (Clean Lucide icon + text) */}
                     {dish.badge && (
-                      <span className="absolute top-1.5 right-1.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-white/95 text-brand-red border border-brand-redBorder shadow-xs">
-                        {dish.badge}
+                      <span className="absolute top-1.5 right-1.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-white/95 text-brand-red border border-brand-redBorder shadow-xs flex items-center gap-1">
+                        {dish.badge === 'حار' && (
+                          <Flame className="w-3 h-3 text-brand-red shrink-0" strokeWidth={1.75} />
+                        )}
+                        {dish.badge === 'الأكثر طلباً' && (
+                          <Sparkles className="w-3 h-3 text-amber-500 shrink-0" strokeWidth={1.75} />
+                        )}
+                        <span>{dish.badge}</span>
                       </span>
                     )}
                   </div>
@@ -66,7 +72,10 @@ export default function ListView({
                       </p>
 
                       <div className="flex items-center gap-2 mt-1 text-[11px] text-brand-muted">
-                        <span>{dish.prepTime}</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" strokeWidth={1.75} />
+                          {dish.prepTime}
+                        </span>
                         <span>•</span>
                         <span>{dish.calories}</span>
                       </div>
@@ -86,32 +95,37 @@ export default function ListView({
 
                       {/* Action Buttons */}
                       <div className="flex items-center gap-1.5 shrink-0">
-                        {/* Direct 1-Tap AR Camera Launch */}
+                        {/* Direct 1-Tap AR Camera Launch with Immediate Loading State */}
                         <button
                           onClick={() => onTriggerAR(dish)}
                           disabled={isArLoading}
-                          className={`flex items-center gap-1 px-2.5 py-1.5 min-h-[40px] rounded-xl text-xs font-bold transition-all active:scale-95 border ${
+                          className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-xl text-xs font-bold transition-all border ${
                             isArLoading
-                              ? 'bg-red-100 text-brand-red border-red-300'
-                              : 'bg-brand-redLight text-brand-red hover:bg-brand-red hover:text-white border-brand-redBorder'
+                              ? 'bg-red-50 text-brand-red border-red-200 cursor-not-allowed opacity-90'
+                              : 'bg-brand-redLight text-brand-red hover:bg-brand-red hover:text-white border-brand-redBorder active:scale-95'
                           }`}
                           title="عرض فوري على طاولتك بالواقع المعزز AR"
                         >
                           {isArLoading ? (
-                            <div className="w-3.5 h-3.5 border-2 border-brand-red border-t-transparent rounded-full animate-spin" />
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" strokeWidth={1.75} />
+                              <span>جاري التحميل...</span>
+                            </>
                           ) : (
-                            <View className="w-3.5 h-3.5 stroke-[2.5]" />
+                            <>
+                              <View className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                              <span>AR</span>
+                            </>
                           )}
-                          <span>AR</span>
                         </button>
 
                         {/* Direct Add to Cart Button */}
                         <button
                           onClick={() => onQuickAddToCart(dish)}
-                          className="flex items-center gap-1 px-3 py-1.5 min-h-[40px] rounded-xl text-xs font-black text-white bg-brand-red hover:bg-brand-redDark shadow-sm active:scale-95 transition-all"
+                          className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] rounded-xl text-xs font-black text-white bg-brand-red hover:bg-brand-redDark shadow-xs active:scale-95 transition-all"
                           title="إضافة إلى السلة"
                         >
-                          <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                           <span>إضافة</span>
                         </button>
                       </div>

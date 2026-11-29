@@ -92,9 +92,11 @@ export default function CartDrawer({
             <div className="flex-1 overflow-y-auto p-4 space-y-2.5 max-h-[46vh]">
               {cart.length === 0 ? (
                 <div className="py-12 text-center text-brand-muted">
-                  <div className="text-3xl mb-2">🛍️</div>
+                  <div className="w-12 h-12 mx-auto mb-2 rounded-2xl bg-brand-bg border border-brand-border flex items-center justify-center text-brand-muted">
+                    <ShoppingBag className="w-6 h-6 stroke-[1.75]" />
+                  </div>
                   <p className="font-bold text-sm">لم تقم بإضافة أي أطباق بعد</p>
-                  <p className="text-xs text-brand-muted mt-1">تصفح القائمة واختر أطباقك اللذيذة</p>
+                  <p className="text-xs text-brand-muted mt-1">تصفح القائمة واختر أطباقك المفضلة</p>
                 </div>
               ) : (
                 cart.map((item) => (

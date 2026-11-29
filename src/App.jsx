@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { CATEGORIES, MENU_ITEMS } from './data/menuData';
 import Header from './components/Header';
 import CategoryBar from './components/CategoryBar';
@@ -7,13 +7,14 @@ import Preview3DModal from './components/Preview3DModal';
 import BottomBar from './components/BottomBar';
 import CartDrawer from './components/CartDrawer';
 import Toast from './components/Toast';
+import HiddenARLauncher from './components/HiddenARLauncher';
 
 export default function App() {
   const [activeCategoryId, setActiveCategoryId] = useState('burger');
   const [selectedModalDish, setSelectedModalDish] = useState(null);
   const [arLoadingDishId, setArLoadingDishId] = useState(null);
-  const [directArDish, setDirectArDish] = useState(MENU_ITEMS[0]);
-  const arLauncherRef = useRef(null);
+  const [directArDish, setDirectArDish] = useState(null);
+  const arTimeoutRef = useRef(null);
 
   // Cart state (persisted in localStorage)
   const [cart, setCart] = useState(() => {
@@ -52,35 +53,89 @@ export default function App() {
     return cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   }, [cart]);
 
-  // Direct 1-Tap AR Camera Launch with Smart Desktop Fallback
+  // Reset viewport scroll and update CSS --app-height
+  const handleResetViewport = useCallback(() => {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    const vh = window.innerHeight;
+    document.documentElement.style.setProperty('--app-height', `${vh}px`);
+  }, []);
+
+  // AR session cleanup (unmounts temporary model-viewer and clears loading)
+  const handleARCleanup = useCallback(() => {
+    if (arTimeoutRef.current) {
+      clearTimeout(arTimeoutRef.current);
+      arTimeoutRef.current = null;
+    }
+    setArLoadingDishId(null);
+    setDirectArDish(null);
+    handleResetViewport();
+  }, [handleResetViewport]);
+
+  // iOS Viewport & AR Return recovery listeners
+  useEffect(() => {
+    handleResetViewport();
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        // Exiting AR Quick Look / returning to Safari
+        handleARCleanup();
+        handleResetViewport();
+        requestAnimationFrame(handleResetViewport);
+        setTimeout(handleResetViewport, 100);
+        setTimeout(handleResetViewport, 300);
+      }
+    };
+
+    window.addEventListener('resize', handleResetViewport);
+    window.addEventListener('orientationchange', handleResetViewport);
+    window.addEventListener('pageshow', handleResetViewport);
+    window.addEventListener('focus', handleResetViewport);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      window.removeEventListener('resize', handleResetViewport);
+      window.removeEventListener('orientationchange', handleResetViewport);
+      window.removeEventListener('pageshow', handleResetViewport);
+      window.removeEventListener('focus', handleResetViewport);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [handleResetViewport, handleARCleanup]);
+
+  // Direct 1-Tap AR Camera Launch with Instant Loading Feedback & Smart Fallback
   const handleTriggerAR = (dish) => {
+    // 1. Immediately show loading state on the button
     setArLoadingDishId(dish.id);
-    setDirectArDish(dish);
+
+    // 2. Immediately show non-blocking floating toast
+    setToastMessage('جاري تجهيز العرض ثلاثي الأبعاد...');
 
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const viewer = arLauncherRef.current;
 
-    if (isMobile && viewer) {
-      setTimeout(() => {
-        try {
-          if (typeof viewer.activateAR === 'function') {
-            viewer.activateAR();
-          } else {
-            setSelectedModalDish(dish);
-          }
-        } catch (e) {
-          setSelectedModalDish(dish);
-        } finally {
-          setArLoadingDishId(null);
-        }
-      }, 300);
-    } else {
+    if (!isMobile) {
       // Desktop / unsupported device: open 3D preview modal seamlessly
       setTimeout(() => {
-        setSelectedModalDish(dish);
         setArLoadingDishId(null);
-      }, 200);
+        setSelectedModalDish(dish);
+      }, 150);
+      return;
     }
+
+    // 3. Mobile AR activation with 12s safe fallback timeout
+    if (arTimeoutRef.current) {
+      clearTimeout(arTimeoutRef.current);
+    }
+
+    arTimeoutRef.current = setTimeout(() => {
+      const fallbackDish = dish;
+      handleARCleanup();
+      setToastMessage('تعذر فتح الواقع المعزز، يمكنك تجربة المعاينة 3D.');
+      setSelectedModalDish(fallbackDish);
+    }, 12000);
+
+    // Mount on-demand temporary hidden AR element
+    setDirectArDish(dish);
   };
 
   // Quick 1-tap add to cart
@@ -143,7 +198,10 @@ export default function App() {
   };
 
   return (
-    <div className="h-full h-[100dvh] w-full max-w-md mx-auto flex flex-col overflow-hidden bg-brand-bg text-brand-text relative shadow-2xl">
+    <div 
+      className="fixed inset-0 w-full max-w-md mx-auto flex flex-col overflow-hidden bg-brand-bg text-brand-text select-none shadow-2xl"
+      style={{ height: 'var(--app-height, 100%)' }}
+    >
       {/* Toast Notification */}
       <Toast message={toastMessage} onClose={() => setToastMessage('')} />
 
@@ -200,17 +258,28 @@ export default function App() {
         />
       )}
 
-      {/* Invisible direct AR model-viewer instance for 1-tap mobile AR launch */}
-      <div className="hidden" aria-hidden="true">
-        <model-viewer
-          ref={arLauncherRef}
-          src={directArDish?.glb || ''}
-          scale={directArDish?.arScale || '1 1 1'}
-          ar
-          ar-modes="webxr scene-viewer quick-look"
-          ar-scale="fixed"
+      {/* On-demand temporary hidden AR launcher (Unmounted once AR launches/exits) */}
+      {directArDish && (
+        <HiddenARLauncher
+          dish={directArDish}
+          onSessionStarted={() => {
+            if (arTimeoutRef.current) {
+              clearTimeout(arTimeoutRef.current);
+              arTimeoutRef.current = null;
+            }
+            setArLoadingDishId(null);
+          }}
+          onError={(msg) => {
+            const fallbackDish = directArDish;
+            handleARCleanup();
+            setToastMessage(msg || 'تعذر تشغيل الواقع المعزز، تم فتح المعاينة 3D.');
+            setSelectedModalDish(fallbackDish);
+          }}
+          onExit={() => {
+            handleARCleanup();
+          }}
         />
-      </div>
+      )}
     </div>
   );
 }

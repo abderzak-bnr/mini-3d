@@ -1,16 +1,16 @@
 /**
  * =========================================================================
- * 🍔 قائمة طعام الوجبات السريعة التفاعلية | Red & White Fast-Food Menu
+ * قائمة طعام الوجبات السريعة التفاعلية | Red & White Fast-Food Menu
  * =========================================================================
  * - 4 تصنيفات رئيسية (برغر | بيتزا | تاكو | مشروبات) مع 3 إلى 4 أطباق واقعية لكل تصنيف.
  * - كل طبق يحتوي على مرجع مجسم 3D (.glb) ومقياس AR حقيقي (arScale) ثابت لمنع تغيير الحجم باللمس (ar-scale="fixed").
  */
 
 export const CATEGORIES = [
-  { id: 'burger', name: 'برغر', icon: '🍔' },
-  { id: 'pizza', name: 'بيتزا', icon: '🍕' },
-  { id: 'taco', name: 'تاكو', icon: '🌮' },
-  { id: 'drink', name: 'مشروبات', icon: '🥤' }
+  { id: 'burger', name: 'برغر', icon: 'Beef' },
+  { id: 'pizza', name: 'بيتزا', icon: 'Pizza' },
+  { id: 'taco', name: 'تاكو', icon: 'UtensilsCrossed' },
+  { id: 'drink', name: 'مشروبات', icon: 'CupSoda' }
 ];
 
 export const MENU_ITEMS = [
@@ -90,7 +90,7 @@ export const MENU_ITEMS = [
     description: 'لحم بقري مشوي مع شرائح فلفل هالابينو حارة، صوص الباربيكيو المدخن، جبن بيبر جاك، وبصل مقلي مقرمش.',
     calories: '710 سعرة',
     prepTime: '12 دقيقة',
-    badge: 'حار 🔥',
+    badge: 'حار',
     sizes: [
       { id: 'regular', name: 'عادي', priceOffset: 0 },
       { id: 'double', name: 'دبل لحم حار', priceOffset: 400 }
@@ -234,7 +234,7 @@ export const MENU_ITEMS = [
     description: 'خبز تورتيلا محمص محشو بلحم بقري متبل، صلصة فلفل أحمر مكسيكية، هلابينو، وطبقة سخية من صوص الجبن الذائب.',
     calories: '580 سعرة',
     prepTime: '9 دقائق',
-    badge: 'حار 🔥',
+    badge: 'حار',
     sizes: [
       { id: 'standard', name: 'قطعتان', priceOffset: 0 },
       { id: 'trio', name: '3 قطع', priceOffset: 320 }

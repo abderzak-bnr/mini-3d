@@ -120,7 +120,7 @@ export default function ModelStage({
             <div className="relative w-14 h-14 flex items-center justify-center">
               <div className="absolute inset-0 rounded-full border-2 border-luxury-gold/20 animate-ping" />
               <div className="w-12 h-12 rounded-full border-2 border-luxury-gold border-t-transparent animate-spin" />
-              <span className="text-xl">✨</span>
+              <Sparkles className="w-5 h-5 text-luxury-gold" />
             </div>
             <p className="mt-3 text-xs font-semibold text-luxury-gold tracking-wider">
               جاري تجهيز الطبق ثلاثي الأبعاد... {loadProgress}%
