@@ -2,19 +2,19 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23DC2626'/><path d='M30 65 C30 40 70 40 70 65 Z' fill='%23FFFFFF'/><rect x='28' y='67' width='44' height='8' rx='4' fill='%23B91C1C'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0c0b0a" />
+    <meta name="theme-color" content="#F9FAFB" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>قائمة المطعم الفاخرة ثلاثية الأبعاد | 3D Luxury Menu</title>
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>قائمة طعام تفاعلية | FastFood & 3D AR Menu</title>
     
     <!-- Google Fonts: Cairo & Tajawal -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
-    <!-- Google Model Viewer -->
+    <!-- Google Model Viewer Web Component -->
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 
     <style>
@@ -26,8 +26,8 @@
         margin: 0;
         padding: 0;
         overflow: hidden;
-        background-color: #0c0b0a;
-        color: #F5F2EB;
+        background-color: #F9FAFB;
+        color: #111827;
         font-family: 'Cairo', 'Tajawal', sans-serif;
         overscroll-behavior-y: none;
         -webkit-tap-highlight-color: transparent;
@@ -42,23 +42,22 @@
         overflow: hidden;
       }
 
-      /* Custom scrollbars for middle content */
+      /* Clean scrollbars */
       ::-webkit-scrollbar {
         width: 4px;
         height: 4px;
       }
       ::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.03);
+        background: transparent;
       }
       ::-webkit-scrollbar-thumb {
-        background: #3d352b;
+        background: #E5E7EB;
         border-radius: 9999px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: #D4AF37;
+        background: #DC2626;
       }
 
-      /* Model viewer custom styling */
       model-viewer {
         width: 100%;
         height: 100%;
@@ -66,7 +65,7 @@
         --poster-color: transparent;
       }
       
-      /* Smooth accessibility reduction */
+      /* Reduced motion accessibility */
       @media (prefers-reduced-motion: reduce) {
         *, ::before, ::after {
           animation-duration: 0.01ms !important;

@@ -1,47 +1,49 @@
-# 🍽️ Mini 3D - Interactive 3D Restaurant Menu (قائمة طعام تفاعلية ثلاثية الأبعاد)
+# 🍔 رويال برغر & غريل | FastFood & 1-Tap 3D/AR Menu
 
-A mobile-first, luxury interactive 3D restaurant menu prototype built with **React**, **Tailwind CSS**, and Google's **`<model-viewer>`**. Supports full RTL (Arabic), 360° interactive touch rotation, studio lighting, live customization (sizes & dynamic prices in Algerian Dinars "دج"), 3D / List view toggle, AR (Augmented Reality) tabletop projection, and an interactive slide-up cart drawer.
-
----
-
-## ✨ Features (المميزات)
-
-- 📱 **Mobile-First RTL Design**: Optimized for mobile viewports (`100dvh`, `overscroll-behavior-y: none`, safe-area insets).
-- 🎨 **Luxury Dark Aesthetic**: Warm obsidian black background (`#0c0b0a`) paired with gold accents (`#D4AF37`) and Cairo / Tajawal typography.
-- 🔄 **3D Interactive Stage**: 360° touch rotation, auto-rotation with touch-dismiss hints, studio lighting & soft shadows, poster fallback, and loading progress.
-- 👓 **Augmented Reality (AR)**: One-tap tabletop preview via WebXR / Scene Viewer (Android) and Quick Look (iOS).
-- 🏷️ **Dynamic Customization**: Size selector with instant reactive price calculation in Algerian Dinars (`دج`).
-- ⚡ **3D & List View Toggle**: Quick switch between immersive 3D inspection and rapid thumbnail browsing.
-- 🛒 **Interactive Cart Drawer**: Slide-up sheet with quantity adjustment (+/-), item removal, and subtotal calculation (in-memory & localStorage).
+تطبيق ويب لقائمة طعام وجبات سريعة تفاعلية بنمط **Red & White** عالي التباين، مخصص للهواتف المحمولة (**Mobile-First**) باللغة العربية (**RTL**)، مع إطلاق مباشر لكاميرا الواقع المعزز (**1-Tap Direct AR**) وقفل المقاييس الحقيقية على الطاولة.
 
 ---
 
-## 🚀 Getting Started (التشغيل المحلي)
+## 🎨 الهوية البصرية الجديدة (Red & White Fast-Food Theme)
+- **الخلفية الأساسية:** أوف وايت دافئ وناعم (`#F9FAFB`).
+- **أسطح البطاقات والقوائم:** أبيض ناصع (`#FFFFFF`) بحدود خفيفة (`#E5E7EB`) وظلال ناعمة.
+- **اللون الرئيسي للمطعم:** أحمر شهي جذاب (`#DC2626`) لأزرار الإضافة والتصنيفات النشطة وشريط السلة.
+- **زر الواقع المعزز (AR):** خلفية حمراء ناعمة (`#FEF2F2`) بنص وحدود حمراء أنيقة تبرز دون منافسة زر الإضافة.
+- **الخطوط:** `Cairo` و `Tajawal` مع أرقام وأسعار واضحة بالدينار الجزائري (`دج`).
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- npm
+---
 
-### Installation
+## ✨ المميزات الرئيسية والتحسينات المنفذة
+
+### 1. إزالة محول "القائمة | 3D" العلوي
+- تحويل الواجهة إلى **قائمة طعام صافية وسريعة** مرتبة حسب الأقسام الأربعة:
+  - 🍔 **برغر (4 أطباق):** رويال أنجوس الذهبي، دبل تشيز برغر، كريسبي تشيكن، سبايسي هالابينو.
+  - 🍕 **بيتزا (4 أطباق):** مارغريتا دي بوفالا، ببروني إيطالية، أربعة أجبان، باربيكيو دجاج.
+  - 🌮 **تاكو (3 أطباق):** تاكو سوبريم، تاكو دجاج فاهيتا، تاكو لحم بقري مفروم.
+  - 🥤 **مشروبات (3 أطباق):** موخيتو الرمان، ليموناضة بالنعناع، شاي مثلج بالخوخ.
+
+### 2. إطلاق كاميرا الواقع المعزز بلمسة واحدة (1-Tap Direct AR)
+- استبدال تدفق الانتقال القديم بزر **`AR`** فوري على كل وجبة.
+- **على الهواتف المحمولة (Android Scene Viewer & iOS Quick Look):** الضغط على زر AR يفتح كاميرا الواقع المعزز مباشرة لمعاينة الطبق على طاولة العميل دون صفحات وسيطة.
+- **تثبيت الحجم الواقعي (`ar-scale="fixed"`):** قفل إمكانية تصغير أو تكبير الوجبة بالأصابع، مع مقاييس حقيقية مطابقة لحجم الطاولة (14 سم للبرغر، 30 سم للبيتزا، 19 سم للتاكو، 22 سم للمشروب).
+- **بديل ذكي للحواسيب (Desktop Fallback):** عند استخدام متصفح لا يدعم كاميرا AR، تفتح نافذة معاينة 3D منبثقة بتدوير 360° وإضاءة استوديو ناعمة.
+
+### 3. حل مشكلة تداخل الأسعار على الشاشات الصغيرة (No Price Clipping)
+- إعادة هندسة بطاقة الوجبة لتناسب أصغر الهواتف (375px):
+  - السعر ظاهر بوضوح في سطر الإجراءات دون أي تداخل (`whitespace-nowrap`).
+  - أزرار `AR` و `+ إضافة` متناسقة بمقاس لمسي مريح (`min-h-[40px]`).
+
+---
+
+## 🚀 التشغيل المحلي (Development & Build)
+
 ```bash
-# Install dependencies
+# تثبيت الحزم
 npm install
 
-# Start development server
+# تشغيل خادم التطوير
 npm run dev
+
+# بناء النسخة الإنتاجية
+npm run build
 ```
-
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
----
-
-## 📁 Customizing 3D Models & Images (تخصيص النماذج والصور)
-
-- **3D Models**: Place `.glb` files into `public/models/` (`burger.glb`, `pizza.glb`, `taco.glb`, `drink.glb`).
-- **Posters**: Place preview images into `public/images/`.
-- **Menu Data**: Update items and pricing in `src/App.jsx` or `src/data/menuData.js`.
-
----
-
-## 📄 License
-MIT
