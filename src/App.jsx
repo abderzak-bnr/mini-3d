@@ -53,55 +53,49 @@ export default function App() {
     return cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   }, [cart]);
 
-  // Reset viewport scroll and update CSS --app-height
-  const handleResetViewport = useCallback(() => {
-    window.scrollTo(0, 0);
-    if (document.documentElement) document.documentElement.scrollTop = 0;
-    if (document.body) document.body.scrollTop = 0;
-    const vh = window.innerHeight;
-    document.documentElement.style.setProperty('--app-height', `${vh}px`);
+  // Lightweight handler for returning from native iOS AR Quick Look
+  useEffect(() => {
+    const handleReturnFromAR = () => {
+      // 1. Reset loading spinner cleanly without triggering any new AR session
+      setArLoadingDishId(null);
+      setDirectArDish(null);
+
+      if (arTimeoutRef.current) {
+        clearTimeout(arTimeoutRef.current);
+        arTimeoutRef.current = null;
+      }
+
+      // 2. Ensure document.body.style.transform is cleared and scroll preserved
+      if (document.body) {
+        document.body.style.transform = '';
+      }
+      window.scrollTo(window.scrollX, window.scrollY);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        handleReturnFromAR();
+      }
+    };
+
+    window.addEventListener('pageshow', handleReturnFromAR);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      window.removeEventListener('pageshow', handleReturnFromAR);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, []);
 
-  // AR session cleanup (unmounts temporary model-viewer and clears loading)
-  const handleARCleanup = useCallback(() => {
+  // Called immediately when activateAR() is dispatched to unmount <model-viewer>
+  const handleARLaunched = useCallback(() => {
     if (arTimeoutRef.current) {
       clearTimeout(arTimeoutRef.current);
       arTimeoutRef.current = null;
     }
-    setArLoadingDishId(null);
+    // Immediately unmount hidden <model-viewer> to prevent any re-launch loop
     setDirectArDish(null);
-    handleResetViewport();
-  }, [handleResetViewport]);
-
-  // iOS Viewport & AR Return recovery listeners
-  useEffect(() => {
-    handleResetViewport();
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        // Exiting AR Quick Look / returning to Safari
-        handleARCleanup();
-        handleResetViewport();
-        requestAnimationFrame(handleResetViewport);
-        setTimeout(handleResetViewport, 100);
-        setTimeout(handleResetViewport, 300);
-      }
-    };
-
-    window.addEventListener('resize', handleResetViewport);
-    window.addEventListener('orientationchange', handleResetViewport);
-    window.addEventListener('pageshow', handleResetViewport);
-    window.addEventListener('focus', handleResetViewport);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    return () => {
-      window.removeEventListener('resize', handleResetViewport);
-      window.removeEventListener('orientationchange', handleResetViewport);
-      window.removeEventListener('pageshow', handleResetViewport);
-      window.removeEventListener('focus', handleResetViewport);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, [handleResetViewport, handleARCleanup]);
+  }, []);
 
   // Direct 1-Tap AR Camera Launch with Instant Loading Feedback & Smart Fallback
   const handleTriggerAR = (dish) => {
@@ -129,12 +123,13 @@ export default function App() {
 
     arTimeoutRef.current = setTimeout(() => {
       const fallbackDish = dish;
-      handleARCleanup();
+      setArLoadingDishId(null);
+      setDirectArDish(null);
       setToastMessage('تعذر فتح الواقع المعزز، يمكنك تجربة المعاينة 3D.');
       setSelectedModalDish(fallbackDish);
     }, 12000);
 
-    // Mount on-demand temporary hidden AR element
+    // Mount on-demand temporary hidden AR element (with strict one-shot guard)
     setDirectArDish(dish);
   };
 
@@ -198,25 +193,22 @@ export default function App() {
   };
 
   return (
-    <div 
-      className="fixed inset-0 w-full max-w-md mx-auto flex flex-col overflow-hidden bg-brand-bg text-brand-text select-none shadow-2xl"
-      style={{ height: 'var(--app-height, 100%)' }}
-    >
+    <div className="min-h-[100dvh] w-full max-w-md mx-auto flex flex-col bg-[#F9FAFB] overflow-x-clip text-brand-text select-none shadow-2xl relative">
       {/* Toast Notification */}
       <Toast message={toastMessage} onClose={() => setToastMessage('')} />
 
-      {/* Clean Red & White Header (NO 3D/List toggle) */}
-      <Header />
+      {/* Top Header + Category Strip (iOS-safe Sticky Layout) */}
+      <header className="sticky top-0 z-30 bg-[#F9FAFB] pt-[env(safe-area-inset-top)] border-b border-brand-border shadow-xs">
+        <Header />
+        <CategoryBar
+          categories={CATEGORIES}
+          activeCategoryId={activeCategoryId}
+          onSelectCategory={setActiveCategoryId}
+        />
+      </header>
 
-      {/* Horizontal Category Strip (برغر | بيتزا | تاكو | مشروبات) */}
-      <CategoryBar
-        categories={CATEGORIES}
-        activeCategoryId={activeCategoryId}
-        onSelectCategory={setActiveCategoryId}
-      />
-
-      {/* Middle Scrollable Fast Menu Area */}
-      <main className="flex-1 overflow-y-auto overscroll-y-contain relative">
+      {/* Middle Normal Flow Fast Menu Area */}
+      <main className="flex-1 relative pb-28">
         <ListView
           items={filteredItems}
           currency="دج"
@@ -258,25 +250,21 @@ export default function App() {
         />
       )}
 
-      {/* On-demand temporary hidden AR launcher (Unmounted once AR launches/exits) */}
+      {/* On-demand temporary hidden AR launcher (Unmounted immediately upon AR launch) */}
       {directArDish && (
         <HiddenARLauncher
           dish={directArDish}
-          onSessionStarted={() => {
+          onLaunched={handleARLaunched}
+          onError={(msg) => {
+            const fallbackDish = directArDish;
+            setArLoadingDishId(null);
+            setDirectArDish(null);
             if (arTimeoutRef.current) {
               clearTimeout(arTimeoutRef.current);
               arTimeoutRef.current = null;
             }
-            setArLoadingDishId(null);
-          }}
-          onError={(msg) => {
-            const fallbackDish = directArDish;
-            handleARCleanup();
             setToastMessage(msg || 'تعذر تشغيل الواقع المعزز، تم فتح المعاينة 3D.');
             setSelectedModalDish(fallbackDish);
-          }}
-          onExit={() => {
-            handleARCleanup();
           }}
         />
       )}

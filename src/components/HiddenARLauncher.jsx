@@ -2,31 +2,38 @@ import React, { useEffect, useRef } from 'react';
 
 /**
  * HiddenARLauncher
- * Mounts an on-demand, temporary <model-viewer> element strictly when AR is triggered.
- * Once AR is activated or exited, it is completely unmounted from the DOM
- * to prevent iOS Safari memory bloat and layout shifts.
+ * Strict one-shot AR launcher for iOS Quick Look & Android Scene Viewer.
+ * Guarantees activateAR() is ONLY called ONCE per user tap.
+ * Immediately notifies parent to unmount the <model-viewer> so it NEVER
+ * re-triggers when returning to Safari/Chrome on iOS.
  */
 export default function HiddenARLauncher({
   dish,
-  onSessionStarted,
-  onError,
-  onExit
+  onLaunched,
+  onError
 }) {
   const viewerRef = useRef(null);
+  const hasTriggeredRef = useRef(false);
 
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer || !dish) return;
 
-    let hasActivated = false;
+    // Reset guard on mount/dish
+    hasTriggeredRef.current = false;
 
     const triggerActivation = () => {
-      if (hasActivated) return;
-      hasActivated = true;
+      // STRICT ONE-SHOT GUARD: activateAR() can ONLY EVER be called once!
+      if (hasTriggeredRef.current) return;
+      hasTriggeredRef.current = true;
 
       try {
         if (typeof viewer.activateAR === 'function') {
           viewer.activateAR();
+          // Immediately unmount to prevent re-launch loops on iOS return
+          setTimeout(() => {
+            onLaunched?.();
+          }, 40);
         } else {
           onError?.('المتصفح أو الجهاز لا يدعم ميزة الواقع المعزز.');
         }
@@ -37,7 +44,6 @@ export default function HiddenARLauncher({
     };
 
     const handleLoad = () => {
-      // Model .glb is loaded, trigger AR
       triggerActivation();
     };
 
@@ -49,29 +55,38 @@ export default function HiddenARLauncher({
     const handleArStatus = (event) => {
       const status = event.detail?.status;
       if (status === 'session-started') {
-        onSessionStarted?.();
+        // Double-check: ensure unmounted
+        onLaunched?.();
       } else if (status === 'failed') {
         onError?.('فشل تشغيل وضع الواقع المعزز على هذا الجهاز.');
-      } else if (status === 'not-presenting' && hasActivated) {
-        onExit?.();
+      }
+    };
+
+    const handleWindowBlur = () => {
+      // Window blurred as iOS launches native Quick Look viewer
+      if (hasTriggeredRef.current) {
+        onLaunched?.();
       }
     };
 
     viewer.addEventListener('load', handleLoad);
     viewer.addEventListener('error', handleError);
     viewer.addEventListener('ar-status', handleArStatus);
+    window.addEventListener('blur', handleWindowBlur);
 
-    // If model was cached and is already loaded
+    // If model is already cached/loaded
     if (viewer.loaded) {
       triggerActivation();
     }
 
     return () => {
+      hasTriggeredRef.current = true; // Block any further activation
       viewer.removeEventListener('load', handleLoad);
       viewer.removeEventListener('error', handleError);
       viewer.removeEventListener('ar-status', handleArStatus);
+      window.removeEventListener('blur', handleWindowBlur);
     };
-  }, [dish, onSessionStarted, onError, onExit]);
+  }, [dish, onLaunched, onError]);
 
   if (!dish) return null;
 

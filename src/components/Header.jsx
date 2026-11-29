@@ -3,7 +3,7 @@ import { Clock, Sparkles, Utensils } from 'lucide-react';
 
 export default function Header() {
   return (
-    <header className="safe-top px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-brand-border bg-brand-surface sticky top-0 z-30 select-none shadow-sm">
+    <div className="px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-brand-borderLight bg-brand-surface select-none">
       {/* Brand & Open Status */}
       <div className="flex items-center gap-3">
         {/* Crisp Logo */}
@@ -41,6 +41,6 @@ export default function Header() {
         <span className="hidden sm:inline">واقع معزز</span>
         <span>AR</span>
       </div>
-    </header>
+    </div>
   );
 }
